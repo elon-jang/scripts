@@ -5,15 +5,19 @@
 ## 구조
 
 ```
-~/scripts/tencent/
+<설치 경로>/
 ├── tc-instance-scheduler.sh    # 메인 스크립트
+├── install.sh                  # 설치 스크립트 (plist 자동 생성)
+├── uninstall.sh                # 제거 스크립트
 ├── .last-run                   # 상태 파일 (자동 생성)
 └── README.md
 
 ~/Library/LaunchAgents/
-├── com.elon.tc-start.plist     # 11:00 시작 스케줄
-└── com.elon.tc-stop.plist      # 11:10 중지 스케줄
+├── com.elon.tc-start.plist     # 11:00 시작 스케줄 (install.sh로 생성)
+└── com.elon.tc-stop.plist      # 11:10 중지 스케줄 (install.sh로 생성)
 ```
+
+> **참고**: 어느 경로에 설치하든 `install.sh`가 현재 위치를 자동 감지하여 plist 파일을 생성합니다.
 
 ## 동작 방식
 
@@ -44,17 +48,28 @@ tccli --version
 tccli configure list
 ```
 
-### 2. 스케줄 등록
+### 2. 설치 스크립트 실행
 
 ```bash
-launchctl load ~/Library/LaunchAgents/com.elon.tc-start.plist
-launchctl load ~/Library/LaunchAgents/com.elon.tc-stop.plist
+# 스크립트가 있는 디렉토리에서 실행
+./install.sh
 ```
+
+설치 스크립트가 자동으로:
+- 실행 권한 부여
+- LaunchAgent plist 파일 생성 (현재 경로 기준)
+- 스케줄 등록
 
 ### 3. 등록 확인
 
 ```bash
 launchctl list | grep tc-
+```
+
+### 제거
+
+```bash
+./uninstall.sh
 ```
 
 ## 사용 방법
@@ -63,10 +78,10 @@ launchctl list | grep tc-
 
 ```bash
 # 인스턴스 시작
-~/scripts/tencent/tc-instance-scheduler.sh start
+./tc-instance-scheduler.sh start
 
 # 인스턴스 중지
-~/scripts/tencent/tc-instance-scheduler.sh stop
+./tc-instance-scheduler.sh stop
 ```
 
 ### 로그 확인
@@ -83,13 +98,11 @@ cat /tmp/tc-stop.log
 ### 스케줄 관리
 
 ```bash
-# 비활성화
-launchctl unload ~/Library/LaunchAgents/com.elon.tc-start.plist
-launchctl unload ~/Library/LaunchAgents/com.elon.tc-stop.plist
+# 비활성화 (제거)
+./uninstall.sh
 
-# 활성화
-launchctl load ~/Library/LaunchAgents/com.elon.tc-start.plist
-launchctl load ~/Library/LaunchAgents/com.elon.tc-stop.plist
+# 활성화 (재설치)
+./install.sh
 ```
 
 ### 상태 파일 초기화
@@ -97,14 +110,21 @@ launchctl load ~/Library/LaunchAgents/com.elon.tc-stop.plist
 오늘 다시 실행하고 싶으면 상태 파일을 삭제합니다.
 
 ```bash
-rm ~/scripts/tencent/.last-run
+rm .last-run
 ```
 
 ## 설정 변경
 
 ### 시간 변경
 
-`~/Library/LaunchAgents/com.elon.tc-start.plist` 수정:
+`install.sh`의 시간 값을 수정한 후 재설치합니다:
+
+```bash
+# install.sh 에서 Hour/Minute 값 수정 후
+./install.sh
+```
+
+또는 직접 `~/Library/LaunchAgents/com.elon.tc-start.plist` 수정:
 
 ```xml
 <key>StartCalendarInterval</key>
@@ -119,13 +139,12 @@ rm ~/scripts/tencent/.last-run
 수정 후 재등록:
 
 ```bash
-launchctl unload ~/Library/LaunchAgents/com.elon.tc-start.plist
-launchctl load ~/Library/LaunchAgents/com.elon.tc-start.plist
+./uninstall.sh && ./install.sh
 ```
 
 ### 인스턴스 ID 변경
 
-`~/scripts/tencent/tc-instance-scheduler.sh` 수정:
+`tc-instance-scheduler.sh` 수정:
 
 ```bash
 INSTANCE_ID="ins-xxxxxxxx"  # 새 인스턴스 ID
@@ -146,9 +165,9 @@ pyenv나 다른 버전 관리자를 사용하는 경우 해당 경로를 추가�
 
 ### 스크립트가 실행되지 않음
 
-1. 실행 권한 확인:
+1. 실행 권한 확인 (install.sh가 자동으로 처리):
    ```bash
-   chmod +x ~/scripts/tencent/tc-instance-scheduler.sh
+   chmod +x tc-instance-scheduler.sh
    ```
 
 2. tccli 경로 확인:
