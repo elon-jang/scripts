@@ -1,0 +1,10 @@
+# State files
+.last-run
+
+# Logs
+*.log
+*.err
+
+# Environment/config (if created)
+.env
+config.sh

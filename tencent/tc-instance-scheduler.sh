@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # PATH 설정 (launchd 환경에서 tccli 찾기 위함)
-export PATH="/Users/elon/.pyenv/shims:/usr/local/bin:/usr/bin:/bin:$PATH"
+export PATH="$HOME/.pyenv/shims:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 # Tencent Cloud Instance Scheduler
 # 평일(월~금)에만 인스턴스를 시작/중지합니다.

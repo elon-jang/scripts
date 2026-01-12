@@ -158,7 +158,7 @@ launchd는 사용자 shell 환경(PATH)을 상속하지 않습니다. 스크립�
 
 ```bash
 # 스크립트 상단에 있어야 함
-export PATH="/Users/elon/.pyenv/shims:/usr/local/bin:/usr/bin:/bin:$PATH"
+export PATH="$HOME/.pyenv/shims:/usr/local/bin:/usr/bin:/bin:$PATH"
 ```
 
 pyenv나 다른 버전 관리자를 사용하는 경우 해당 경로를 추가해야 합니다.
